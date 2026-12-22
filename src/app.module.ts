@@ -11,6 +11,9 @@ import { SeederModule } from './core/seed/seeder.module';
 import { BranchesModule } from './modules/branches/branches.module';
 import { CourseModule } from './modules/course/course.module';
 import { RoomsModule } from './modules/rooms/rooms.module';
+import { TeachersModule } from './modules/teachers/teachers.module';
+import { AdminsModule } from './modules/admins/admins.module';
+import { GroupsModule } from './modules/groups/groups.module';
 
 @Module({
   imports: [
@@ -24,7 +27,10 @@ import { RoomsModule } from './modules/rooms/rooms.module';
     SeederModule,
     BranchesModule,
     CourseModule,
-    RoomsModule
+    RoomsModule,
+    TeachersModule,
+    AdminsModule,
+    GroupsModule
   ]
 })
 export class AppModule { }
