@@ -1,33 +1,72 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { SendOtpDto } from './dto/sendOtpDto';
 import { EmailService } from '../../email/email.service';
 import { RedisService } from '../../common/redis/redis.service';
 import { LoginDto } from './dto/loginDto';
 import { PrismaService } from '../../core/database/prisma.service';
+import argon from "argon2"
+import { JwtService } from '@nestjs/jwt';
+import { Roles } from '../../generated/prisma/enums';
 
 @Injectable()
 export class AuthService {
     constructor(
         private emailService: EmailService,
-        private redisService:RedisService,
-        private prisma: PrismaService
-    ){}
+        private redisService: RedisService,
+        private prisma: PrismaService,
+        private jwtService: JwtService
+    ) { }
 
-    async login(payload:LoginDto){
-        await this.prisma.user.findFirst({
-            
+    async login(payload: LoginDto) {
+        let existUser = await this.prisma.user.findFirst({
+            where: {
+                phone: payload.phone
+            }
         })
+        if (!existUser) {
+            let existCreator = await this.prisma.creator.findFirst({
+                where: {
+                    phone: payload.phone
+                }
+            })
+            if(!existCreator){
+                throw new NotFoundException("User not found")
+            }
+
+            
+        if (!await argon.verify(existCreator.password, payload.password)) {
+            throw new NotFoundException("User not found")
+        }
+
+            return {
+            success: true,
+            message: "User logged in",
+            accessToken: this.jwtService.sign({ id: existCreator.id, role: Roles.creator, center_id: existCreator.center_id}, { secret: process.env.JWT_SECRET }),
+            refreshToken: this.jwtService.sign({ id: existCreator.id, role:  Roles.creator}, { secret: process.env.JWT_SECRET })
+        }
+        }
+
+        if (!await argon.verify(existUser.password, payload.password)) {
+            throw new NotFoundException("User not found")
+        }
+
+        return {
+            success: true,
+            message: "User logged in",
+            accessToken: this.jwtService.sign({ id: existUser.id, role: existUser.role }, { secret: process.env.JWT_SECRET }),
+            refreshToken: this.jwtService.sign({ id: existUser.id, role: existUser.role }, { secret: process.env.JWT_SECRET })
+        }
     }
 
-    sendOtp(payload: SendOtpDto){
-        let generateOtp=Math.floor(Math.random()*100000)
-        this.emailService.sendEmail(payload.email,generateOtp)
+    sendOtp(payload: SendOtpDto) {
+        let generateOtp = Math.floor(Math.random() * 100000)
+        this.emailService.sendEmail(payload.email, generateOtp)
 
         this.redisService.set(payload.email, generateOtp)
 
         return {
             success: true,
-            message:`OTP is sent to this ${payload.email}`
+            message: `OTP is sent to this ${payload.email}`
         }
     }
 }

@@ -7,7 +7,11 @@ export class CentersService {
     constructor(private prisma: PrismaService){}
 
     async getAllCenters(){
-        return await this.prisma.center.findMany()
+        let centers= await this.prisma.center.findMany()
+        return {
+            success: true,
+            data: centers
+        }
     }
 
     async createCenter(payload: CreateCenterDto){

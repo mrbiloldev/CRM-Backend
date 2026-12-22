@@ -13,7 +13,22 @@ export class CreatorsService {
 
 
     async getAllCreators(){
-        return await this.prisma.creator.findMany()
+        let creators= await this.prisma.creator.findMany({
+            select:{
+                id: true,
+                fullname: true,
+                phone: true,
+                email: true,
+                created_at: true
+            },
+            orderBy:{
+                created_at:"desc"
+            }
+        })
+        return {
+            success: true,
+            data: creators
+        }
     }
 
     async createCreator(payload: CreateCreatorDto) {
@@ -38,7 +53,7 @@ export class CreatorsService {
 
         return {
             succes: true,
-            message: "Center created"
+            message: "Creator created"
         }
     }
 }

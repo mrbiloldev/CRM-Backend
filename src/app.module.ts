@@ -8,17 +8,21 @@ import { PrismaModule } from './core/database/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { RedisModule } from './common/redis/redis.module';
 import { SeederModule } from './core/seed/seeder.module';
+import { BranchesModule } from './modules/branches/branches.module';
+import { CourseModule } from './modules/course/course.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),
+    AuthModule,
     PrismaModule,
     EmailModule,
     CentersModule,
     CreatorsModule,
-    AuthModule,
     RedisModule,
-    SeederModule
+    SeederModule,
+    BranchesModule,
+    CourseModule
   ]
 })
 export class AppModule { }
