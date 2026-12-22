@@ -10,6 +10,7 @@ import { RedisModule } from './common/redis/redis.module';
 import { SeederModule } from './core/seed/seeder.module';
 import { BranchesModule } from './modules/branches/branches.module';
 import { CourseModule } from './modules/course/course.module';
+import { RoomsModule } from './modules/rooms/rooms.module';
 
 @Module({
   imports: [
@@ -22,7 +23,8 @@ import { CourseModule } from './modules/course/course.module';
     RedisModule,
     SeederModule,
     BranchesModule,
-    CourseModule
+    CourseModule,
+    RoomsModule
   ]
 })
 export class AppModule { }

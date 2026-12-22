@@ -106,6 +106,7 @@ model Course {
 
   branch Branch @relation(fields: [branch_id], references: [id])
 
+  @@unique([name, branch_id])
   @@map("courses")
 }
 
@@ -113,12 +114,15 @@ model Room {
   id         Int      @id @default(autoincrement())
   name       String
   branch_id  Int
-  capcity    Int
+  capacity    Int
   status     Status   @default(active)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
   branch Branch @relation(fields: [branch_id], references: [id])
 
+  @@unique([name, branch_id])
   @@map("rooms")
 }
+
+

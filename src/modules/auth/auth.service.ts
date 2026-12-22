@@ -41,8 +41,9 @@ export class AuthService {
             return {
             success: true,
             message: "User logged in",
+            role: Roles.creator,
             accessToken: this.jwtService.sign({ id: existCreator.id, role: Roles.creator, center_id: existCreator.center_id}, { secret: process.env.JWT_SECRET }),
-            refreshToken: this.jwtService.sign({ id: existCreator.id, role:  Roles.creator}, { secret: process.env.JWT_SECRET })
+            refreshToken: this.jwtService.sign({ id: existCreator.id, role:  Roles.creator,center_id: existCreator.center_id}, { secret: process.env.JWT_SECRET })
         }
         }
 
@@ -53,8 +54,9 @@ export class AuthService {
         return {
             success: true,
             message: "User logged in",
-            accessToken: this.jwtService.sign({ id: existUser.id, role: existUser.role }, { secret: process.env.JWT_SECRET }),
-            refreshToken: this.jwtService.sign({ id: existUser.id, role: existUser.role }, { secret: process.env.JWT_SECRET })
+            role: existUser.role,
+            accessToken: this.jwtService.sign({ id: existUser.id, role: existUser.role, branch_id: existUser.branch_id }, { secret: process.env.JWT_SECRET }),
+            refreshToken: this.jwtService.sign({ id: existUser.id, role: existUser.role, branch_id: existUser.branch_id }, { secret: process.env.JWT_SECRET })
         }
     }
 

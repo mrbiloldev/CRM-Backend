@@ -21,8 +21,10 @@ export class AuthGuard implements CanActivate {
 
             return true
 
-        } catch (err) {
-            console.log(err);
+        } catch (error: any) {
+            if(error.name == "TokenExpiredError"){
+                throw new UnauthorizedException("Token expired")
+            }
             return false;
         }
     }
