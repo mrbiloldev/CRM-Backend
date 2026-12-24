@@ -16,10 +16,6 @@ export class CreateAdminDto{
     @IsEmail()
     email: string
 
-    @ApiProperty()
-    @IsEnum(Roles)
-    role: Roles
-
     @ApiProperty({example:"2000-10-10"})
     @IsDateString()
     birth_date: string
@@ -37,3 +33,4 @@ export class CreateAdminDto{
     @IsNumber()
     branch_id: number
 }
+

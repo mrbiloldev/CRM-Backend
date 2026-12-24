@@ -1,4 +1,4 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, OmitType, PartialType } from "@nestjs/swagger";
 import { IsNumber, IsString } from "class-validator";
 
 export class CreateRoomDto {
@@ -14,3 +14,5 @@ export class CreateRoomDto {
     @IsNumber()
     capacity: number
 }
+
+export class UpdateRoomDto extends PartialType(OmitType(CreateRoomDto, ['branch_id'] as const)) {}

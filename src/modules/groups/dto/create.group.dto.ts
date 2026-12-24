@@ -1,6 +1,6 @@
 import { IsArray, IsDateString, IsEnum, IsNumber, IsString } from "class-validator"
 import { WeekDays } from "../../../generated/prisma/enums"
-import { ApiProperty } from "@nestjs/swagger"
+import { ApiProperty, PartialType } from "@nestjs/swagger"
 
 export class CreateGroupDto{
     @ApiProperty()
@@ -31,3 +31,5 @@ export class CreateGroupDto{
     @IsDateString()
     start_date: string
 }
+
+export class UpdateGroupDto extends PartialType(CreateGroupDto) {}

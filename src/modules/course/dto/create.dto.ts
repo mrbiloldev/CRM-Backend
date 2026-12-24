@@ -1,4 +1,4 @@
-import { ApiProperty } from "@nestjs/swagger"
+import { ApiProperty, OmitType, PartialType } from "@nestjs/swagger"
 import { IsDecimal, IsNumber, IsOptional, IsString } from "class-validator"
 
 export class CreateCourseDto {
@@ -27,3 +27,5 @@ export class CreateCourseDto {
     @IsString()
     description?: string
 }
+
+export class UpdateCourseDto extends PartialType(OmitType(CreateCourseDto, ['branch_id'] as const)) {}

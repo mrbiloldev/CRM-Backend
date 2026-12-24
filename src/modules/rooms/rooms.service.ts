@@ -1,45 +1,26 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../core/database/prisma.service';
-import { CreateRoomDto } from './dto/create.room.dto';
+import { CreateRoomDto, UpdateRoomDto } from './dto/create.room.dto';
 import { Roles, Status } from '../../generated/prisma/enums';
+import { AuthUser, checkBranchAccess } from '../../common/utils/check-branch';
 
 @Injectable()
 export class RoomsService {
     constructor(private prisma: PrismaService) { }
 
-    private async checkBranch(user: { branch_id: number, center_id: number, role: Roles }, branch_id: number) {
-        let existBranch = await this.prisma.branch.findFirst({
-            where: {
-                id: branch_id
-            }
+      private async findActive(id: number, user: AuthUser) {
+        const room = await this.prisma.room.findFirst({
+            where: { id, status: { not: Status.inactive } }
         })
-
-        if (!existBranch) {
-            throw new NotFoundException("Branch not found with this branchId")
+        if (!room) {
+            throw new NotFoundException("Room not found")
         }
-
-        if (user.role == Roles.admin && user.branch_id != branch_id) {
-            throw new ForbiddenException("You do not have permission for this branch")
-        }
-
-        if (user.role == Roles.creator) {
-            let existBranches = await this.prisma.branch.findMany({
-                where: {
-                    center_id: user.center_id
-                },
-                select: {
-                    id: true
-                }
-            })
-            let branchIds = existBranches.map(branch => branch.id)
-            if (!branchIds.includes(branch_id)) {
-                throw new ForbiddenException("You do not have permission for this branch")
-            }
-        }
+        await checkBranchAccess(this.prisma, user, room.branch_id)
+        return room
     }
 
     async getRooms(branchId: number, user:{ branch_id: number, center_id: number, role: Roles }){
-        await this.checkBranch(user, branchId)
+        await checkBranchAccess(this.prisma, user, branchId)
 
         let rooms=await this.prisma.room.findMany({
             where:{
@@ -61,7 +42,7 @@ export class RoomsService {
 
 
     async createRoom(payload: CreateRoomDto, user: { branch_id: number, center_id: number, role: Roles }) {
-        await this.checkBranch(user, payload.branch_id)
+      await checkBranchAccess(this.prisma, user, payload.branch_id)
 
         let existRoom = await this.prisma.room.findFirst({
             where: {
@@ -87,6 +68,22 @@ export class RoomsService {
             message: "Room created"
         }
 
+    }
+
+      async getOne(id: number, user: AuthUser) {
+        return { success: true, data: await this.findActive(id, user) }
+    }
+
+    async update(id: number, payload: UpdateRoomDto, user: AuthUser) {
+        await this.findActive(id, user)
+        await this.prisma.room.update({ where: { id }, data: payload })
+        return { success: true, message: "Room updated" }
+    }
+
+    async remove(id: number, user: AuthUser) {
+        await this.findActive(id, user)
+        await this.prisma.room.update({ where: { id }, data: { status: Status.inactive } })
+        return { success: true, message: "Room deleted" }
     }
 
 }

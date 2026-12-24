@@ -1,4 +1,4 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, OmitType, PartialType } from "@nestjs/swagger";
 import { IsEmail, IsNumber, IsPhoneNumber, IsString, MinLength } from "class-validator";
 
 export class CreateCreatorDto {
@@ -24,3 +24,5 @@ export class CreateCreatorDto {
     @IsNumber()
     otp: number
 }
+
+export class UpdateCreatorDto extends PartialType(OmitType(CreateCreatorDto, ['otp', 'email'] as const)) {}

@@ -1,8 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { CreateCreatorDto } from './dto/create.creator.dto';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { CreateCreatorDto, UpdateCreatorDto } from './dto/create.creator.dto';
 import { PrismaService } from '../../core/database/prisma.service';
 import { RedisService } from '../../common/redis/redis.service';
 import argon from "argon2"
+import { Status } from '../../generated/prisma/enums';
 
 @Injectable()
 export class CreatorsService {
@@ -11,6 +12,16 @@ export class CreatorsService {
         private redisService: RedisService
     ) { }
 
+     private async findActive(id: number) {
+        const creator = await this.prisma.creator.findFirst({
+            where: { id, status: { not: Status.inactive } },
+            omit: { password: true }
+        })
+        if (!creator) {
+            throw new NotFoundException("Creator not found")
+        }
+        return creator
+    }
 
     async getAllCreators(){
         let creators= await this.prisma.creator.findMany({
@@ -56,4 +67,21 @@ export class CreatorsService {
             message: "Creator created"
         }
     }
+
+     async getOne(id: number) {
+        return { success: true, data: await this.findActive(id) }
+    }
+
+    async update(id: number, payload: UpdateCreatorDto) {
+        await this.findActive(id)
+        await this.prisma.creator.update({ where: { id }, data: { ...payload, password: payload.password ? await argon.hash(payload.password) : undefined } })
+        return { success: true, message: "Creator updated" }
+    }
+
+    async remove(id: number) {
+        await this.findActive(id)
+        await this.prisma.creator.update({ where: { id }, data: { status: Status.inactive } })
+        return { success: true, message: "Creator deleted" }
+    }
+
 }

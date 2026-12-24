@@ -1,6 +1,6 @@
-import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Req, UseGuards } from '@nestjs/common';
 import { GroupsService } from './groups.service';
-import { CreateGroupDto } from './dto/create.group.dto';
+import { CreateGroupDto, UpdateGroupDto } from './dto/create.group.dto';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { Roles } from '../../generated/prisma/enums';
 import { AuthGuard } from '../../common/guards/auth-guard';
@@ -24,5 +24,29 @@ export class GroupsController {
         @Req() req: Request & { user: any }
     ) {
         return this.groupService.createGroup(payload, req["user"])
+    }
+
+     @ApiOperation({ summary: `${Roles.creator}, ${Roles.admin}` })
+    @UseGuards(AuthGuard, RoleGuard)
+    @RolesGuard(Roles.creator, Roles.admin)
+    @Get(':id')
+    getOne(@Param('id', ParseIntPipe) id: number, @Req() req: Request & { user: any }) {
+        return this.groupService.getOne(id, req['user'])
+    }
+
+    @ApiOperation({ summary: `${Roles.creator}, ${Roles.admin}` })
+    @UseGuards(AuthGuard, RoleGuard)
+    @RolesGuard(Roles.creator, Roles.admin)
+    @Put(':id')
+    update(@Param('id', ParseIntPipe) id: number, @Body() payload: UpdateGroupDto, @Req() req: Request & { user: any }) {
+        return this.groupService.update(id, payload, req['user'])
+    }
+
+    @ApiOperation({ summary: `${Roles.creator}, ${Roles.admin}` })
+    @UseGuards(AuthGuard, RoleGuard)
+    @RolesGuard(Roles.creator, Roles.admin)
+    @Delete(':id')
+    remove(@Param('id', ParseIntPipe) id: number, @Req() req: Request & { user: any }) {
+        return this.groupService.remove(id, req['user'])
     }
 }

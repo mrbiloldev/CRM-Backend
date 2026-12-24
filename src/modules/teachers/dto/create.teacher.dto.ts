@@ -1,4 +1,4 @@
-import { ApiProperty } from "@nestjs/swagger"
+import { ApiProperty, OmitType, PartialType } from "@nestjs/swagger"
 import { Gender, Roles } from "../../../generated/prisma/enums"
 import { IsDateString, IsEmail, IsEnum, IsMobilePhone, IsString } from "class-validator"
 
@@ -15,10 +15,6 @@ export class CreateTecaherDto{
     @IsEmail()
     email: string
 
-    @ApiProperty()
-    @IsEnum(Roles)
-    role: Roles
-
     @ApiProperty({example:"2000-10-10"})
     @IsDateString()
     birth_date: string
@@ -31,3 +27,5 @@ export class CreateTecaherDto{
     @IsString()
     password: string
 }
+
+export class UpdateTeacherDto extends PartialType(CreateTecaherDto) {}

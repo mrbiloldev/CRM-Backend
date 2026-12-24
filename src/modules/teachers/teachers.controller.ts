@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Post, Req, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Req, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { TeachersService } from './teachers.service';
-import { CreateTecaherDto } from './dto/create.teacher.dto';
+import { CreateTecaherDto, UpdateTeacherDto } from './dto/create.teacher.dto';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation } from '@nestjs/swagger';
 import { Gender, Roles } from '../../generated/prisma/enums';
 import { AuthGuard } from '../../common/guards/auth-guard';
@@ -21,8 +21,8 @@ export class TeachersController {
     @UseGuards(AuthGuard, RoleGuard)
     @RolesGuard(Roles.admin, Roles.creator)
     @Get()
-    getAllTeacher() {
-        return this.teacherService.getAllTeachers()
+    getAllTeacher(@Req() req: Request & { user: any }) {
+        return this.teacherService.getAllTeachers(req['user'])
     }
 
     @ApiOperation({
@@ -38,7 +38,6 @@ export class TeachersController {
                 email: { type: "string", example: "ali@gmail.com" },
                 password: { type: "string", example: "1234567" },
                 birth_date: { type: "string", example: "2000-10-10" },
-                role: { type: "string", enum: Object.values(Roles) },
                 gender: { type: "string", enum: Object.values(Gender) },
                 photo: { type: "string", format: "binary" }
             }
@@ -63,4 +62,30 @@ export class TeachersController {
     ) {
         return this.teacherService.createTeacher(payload, req["user"], file?.filename)
     }
+
+
+    @ApiOperation({ summary: `${Roles.creator}, ${Roles.admin}` })
+    @UseGuards(AuthGuard, RoleGuard)
+    @RolesGuard(Roles.creator, Roles.admin)
+    @Get(':id')
+    getOne(@Param('id', ParseIntPipe) id: number, @Req() req: Request & { user: any }) {
+        return this.teacherService.getOne(id, req['user'])
+    }
+
+    @ApiOperation({ summary: `${Roles.creator}, ${Roles.admin}` })
+    @UseGuards(AuthGuard, RoleGuard)
+    @RolesGuard(Roles.creator, Roles.admin)
+    @Put(':id')
+    update(@Param('id', ParseIntPipe) id: number, @Body() payload: UpdateTeacherDto, @Req() req: Request & { user: any }) {
+        return this.teacherService.update(id, payload, req['user'])
+    }
+
+    @ApiOperation({ summary: `${Roles.creator}, ${Roles.admin}` })
+    @UseGuards(AuthGuard, RoleGuard)
+    @RolesGuard(Roles.creator, Roles.admin)
+    @Delete(':id')
+    remove(@Param('id', ParseIntPipe) id: number, @Req() req: Request & { user: any }) {
+        return this.teacherService.remove(id, req['user'])
+    }
+
 }
